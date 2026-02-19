@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Magdelena ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+
+body{
+height:100vh;
+overflow:hidden;
+background: linear-gradient(-45deg,#ffe6f0,#ffffff,#ffd6eb,#fff0f5);
+background-size:400% 400%;
+animation: gradientMove 15s ease infinite;
+}
+
+@keyframes gradientMove{
+0%{background-position:0% 50%}
+50%{background-position:100% 50%}
+100%{background-position:0% 50%}
+}
+
+body::after{
+content:"";
+position:absolute;
+width:200%;
+height:200%;
+top:-50%;
+left:-50%;
+background: radial-gradient(circle, rgba(255,182,193,0.15) 0%, transparent 70%);
+animation: glowMove 20s linear infinite;
+pointer-events:none;
+}
+
+@keyframes glowMove{
+0%{transform:rotate(0deg)}
+100%{transform:rotate(360deg)}
+}
+
+.centerBox{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+text-align:center;
+color:#ff4da6;
+width:90%;
+}
+
+#countdown{
+font-size:26px;
+font-weight:600;
+margin-bottom:20px;
+}
+
+input{
+padding:12px;
+border-radius:10px;
+border:1px solid #ffcce6;
+width:220px;
+text-align:center;
+}
+
+button{
+padding:12px 25px;
+border:none;
+border-radius:10px;
+background:#ff4da6;
+color:white;
+cursor:pointer;
+margin-top:10px;
+}
+
+.message{margin-top:15px;min-height:40px;}
+
+#mainContent{display:none;}
+#finalMessage{
+display:none;
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+width:85%;
+text-align:center;
+font-size:22px;
+color:#d63384;
+white-space: pre-wrap;
+}
+
+.heart{
+position:absolute;
+color:#ff4da6;
+animation:floatUp 6s linear infinite;
+}
+@keyframes floatUp{
+0%{transform:translateY(100vh);opacity:1}
+100%{transform:translateY(-10vh);opacity:0}
+}
+
+#bgCanvas{
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:100%;
+z-index:-1;
+}
+
+#celebration{
+position:fixed;
+top:0;left:0;
+width:100%;
+height:100%;
+background:white;
+display:none;
+justify-content:center;
+align-items:center;
+font-size:32px;
+color:#ff1493;
+font-weight:700;
+z-index:999;
+animation:flash 1s ease 3;
+}
+
+@keyframes flash{
+0%{opacity:0}
+50%{opacity:1}
+100%{opacity:0}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<div id="celebration">🎉 It’s Your Day Now 🤍 🎉</div>
+
+<div class="centerBox">
+
+<div id="countdown"></div>
+
+<div id="loginBox">
+<input type="password" id="password" placeholder="Enter Birthday 20/02/1998">
+<br>
+<button onclick="checkPass()">Open</button>
+<div class="message" id="loginMessage"></div>
+</div>
+
+<div id="mainContent">
+<h2>Enter numbers 1 → 10 💕</h2>
+<input type="number" id="num" min="1" max="10">
+<div class="message" id="msg"></div>
+</div>
+
+</div>
+
+<div id="finalMessage"></div>
+
+<!-- 🎵 صوت لكل حرف -->
+<audio id="msgSound">
+  <source src="https://www.soundjay.com/button/sounds/button-16.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+
+/* 🇲🇪 Montenegro Time */
+function getMontenegroTime(){
+return new Date(new Date().toLocaleString("en-US",{timeZone:"Europe/Podgorica"}));
+}
+
+/* Countdown */
+let celebrationShown=false;
+
+function updateCountdown(){
+const now=getMontenegroTime();
+let birthday=new Date(now.getFullYear(),1,20,0,0,0);
+if(now>birthday){birthday.setFullYear(now.getFullYear()+1);}
+const diff=birthday-now;
+
+if(diff<=0 && !celebrationShown){
+celebrationShown=true;
+document.getElementById("celebration").style.display="flex";
+setTimeout(()=>{
+document.getElementById("celebration").style.display="none";
+},3000);
+}
+
+const days=Math.floor(diff/(1000*60*60*24));
+const hours=Math.floor((diff/(1000*60*60))%24);
+const minutes=Math.floor((diff/(1000*60))%60);
+const seconds=Math.floor((diff/1000)%60);
+
+document.getElementById("countdown").innerHTML=
+`⏳ ${days}d ${hours}h ${minutes}m ${seconds}s until your birthday begins`;
+}
+setInterval(updateCountdown,1000);
+updateCountdown();
+
+/* Password مع شرط يوم الميلاد */
+function checkPass(){
+    const input = document.getElementById("password").value;
+    const now = getMontenegroTime();
+
+    // التحقق من اليوم والشهر
+    if(input === "20/02/1998"){
+        if(now.getDate()===20 && now.getMonth()===1){  // فبراير = 1
+            document.getElementById("loginBox").style.display = "none";
+            document.getElementById("countdown").style.display = "none";
+            document.getElementById("mainContent").style.display = "block";
+
+            const msgSound = document.getElementById("msgSound");
+            msgSound.volume = 0.6;
+            msgSound.play().catch(()=>{});
+        } else {
+            document.getElementById("loginMessage").innerText = "🎂 It’s not your birthday yet in Montenegro LOL!";
+        }
+    } else {
+        document.getElementById("loginMessage").innerText = "❌ Wrong password!";
+    }
+}
+
+/* Hearts */
+function createHeart(){
+let h=document.createElement("div");
+h.className="heart";
+h.innerHTML="❤";
+h.style.left=Math.random()*100+"vw";
+h.style.fontSize=(15+Math.random()*25)+"px";
+document.body.appendChild(h);
+setTimeout(()=>h.remove(),6000);
+}
+setInterval(createHeart,800);
+
+/* Particles */
+const canvas=document.getElementById("bgCanvas");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+let particles=[];
+for(let i=0;i<60;i++){
+particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*3+1,d:Math.random()*1});
+}
+function drawParticles(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+ctx.fillStyle="rgba(255,105,180,0.2)";
+ctx.beginPath();
+particles.forEach(p=>{
+ctx.moveTo(p.x,p.y);
+ctx.arc(p.x,p.y,p.r,0,Math.PI*2,true);
+});
+ctx.fill();
+particles.forEach(p=>{
+p.y+=p.d;
+if(p.y>canvas.height){p.y=0;p.x=Math.random()*canvas.width;}
+});
+}
+setInterval(drawParticles,33);
+
+/* Messages – تجربة شات لأول 10 رسائل */
+const messages=["Happy","Birthday","ya (o)","Ahla Bent (the most gorgeous/precious)","Fi (in)","Al'alam (the world)","Kollo (all)","Ya (o)","Magdelena","❤️"];
+let shown=0;
+const sound = document.getElementById("msgSound");
+
+document.getElementById("num").addEventListener("change",function(){
+let v=parseInt(this.value);
+if(v>=1 && v<=10){
+typeText(messages[v-1],document.getElementById("msg"));
+shown++;
+if(shown===10)setTimeout(showFinal,1500);
+}
+this.value="";
+});
+
+// دالة الكتابة مع الصوت
+function typeText(text,el){
+    el.innerHTML = "";
+    let i = 0;
+    let inter = setInterval(() => {
+        el.innerHTML += text.charAt(i);
+        sound.currentTime = 0;
+        sound.play().catch(()=>{});
+        i++;
+        if(i >= text.length) clearInterval(inter);
+    }, 40);
+}
+
+// الرسالة النهائية الكبيرة
+function showFinal(){
+    document.getElementById("mainContent").style.display="none";
+    let f = document.getElementById("finalMessage");
+    f.style.display = "block";
+    typeText(`Today is not an ordinary day…
+The most beautiful girl in the world was born in Montenegro.
+
+From the very first moment, you’ve filled my life with light and warmth.
+I will always protect you before I love you, and I will always love you unconditionally, endlessly, with all my heart.
+
+Every day, I pray for you:
+That Allah strengthens you spiritually, physically, and mentally.
+That your soul finds peace, your heart remains pure, and your mind blossoms with wisdom.
+That every step you take brings you closer to Him, and that His love wraps around you more and more.
+
+May He grant you the highest paradise, bless you with endless happiness, and keep your life full of laughter and joy.
+May your smile never fade, lighting up everything around you, and may it always light up my heart as well.
+
+You are a treasure, a blessing from God, more precious than words can ever capture.
+Your presence makes every moment brighter, and I thank Him endlessly for bringing you into this world… and into my life.
+
+I will always pray for you, celebrate you, and cherish you not just today, but every day, every hour, every moment.
+You are my inspiration, my joy, my heart, and my endless gratitude.
+
+May Allah guide you, protect you, and fill your life with love, peace, and light…
+And may He always make you happier than words can describe, and closer to Him in every step of your beautiful journey.`, f);
+}
+
+</script>
+</body>
+</html>
